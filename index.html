@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blizzard Tiers - Official Minecraft Rankings</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0f172a; color: #f8fafc; padding: 20px; }
+        header { text-align: center; margin-bottom: 30px; padding: 20px 0; border-bottom: 2px solid #1e293b; }
+        h1 { color: #38bdf8; font-size: 2.5rem; letter-spacing: 2px; }
+        .tier-container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
+        .tier-row { display: flex; background: #1e293b; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); }
+        .tier-label { width: 120px; min-width: 120px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.5rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+        .s-tier { background-color: #ef4444; color: #fff; }
+        .a-tier { background-color: #f97316; color: #fff; }
+        .b-tier { background-color: #eab308; color: #fff; }
+        .c-tier { background-color: #22c55e; color: #fff; }
+        .d-tier { background-color: #3b82f6; color: #fff; }
+        .tier-players { display: flex; flex-wrap: wrap; gap: 10px; padding: 15px; align-items: center; width: 100%; }
+        .player-card { background: #334155; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 1rem; color: #f1f5f9; display: flex; align-items: center; gap: 8px; border: 1px solid #475569; }
+    </style>
+
+    <!-- Firebase SDK Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>BLIZZARD TIERS</h1>
+        <p style="color: #94a3b8; margin-top: 5px;">Live Official Player Rankings</p>
+    </header>
+
+    <div class="tier-container">
+        <div class="tier-row"><div class="tier-label s-tier">S TIER</div><div class="tier-players" id="s-tier"></div></div>
+        <div class="tier-row"><div class="tier-label a-tier">A TIER</div><div class="tier-players" id="a-tier"></div></div>
+        <div class="tier-row"><div class="tier-label b-tier">B TIER</div><div class="tier-players" id="b-tier"></div></div>
+        <div class="tier-row"><div class="tier-label c-tier">C TIER</div><div class="tier-players" id="c-tier"></div></div>
+        <div class="tier-row"><div class="tier-label d-tier">D TIER</div><div class="tier-players" id="d-tier"></div></div>
+    </div>
+
+    <script>
+      // Your Firebase Config
+      const firebaseConfig = {
+        apiKey: "AIzaSyBh7vB6FX1nUy7THRJwt75kEY5txuo3iu0",
+        authDomain: "blizzardtiers.firebaseapp.com",
+        projectId: "blizzardtiers",
+        storageBucket: "blizzardtiers.firebasestorage.app",
+        messagingSenderId: "247957473394",
+        appId: "1:247957473394:web:d9797026c147e01fa0daeb",
+        measurementId: "G-R6RZYG88DT"
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+
+      // Listen for live updates directly from your Firebase Database
+      db.collection("players").onSnapshot((snapshot) => {
+        // Clear current players on screen
+        document.querySelectorAll('.tier-players').forEach(el => el.innerHTML = '');
+
+        snapshot.forEach((doc) => {
+          const playerData = doc.data();
+          const username = doc.id;
+          const tier = playerData.tier || 'D'; // Default to D if not specified
+
+          const card = document.createElement('div');
+          card.className = 'player-card';
+          card.textContent = username;
+
+          const tierContainer = document.getElementById(`${tier.toLowerCase()}-tier`);
+          if (tierContainer) {
+            tierContainer.appendChild(card);
+          } else {
+            document.getElementById('d-tier').appendChild(card);
+          }
+        });
+      });
+    </script>
+</body>
+</html>
